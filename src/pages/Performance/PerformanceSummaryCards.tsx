@@ -79,9 +79,9 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
       <Col xs={12} sm={8} md={6} lg={4}>
         <Card loading={loading} size="small">
           <PctStat
-            title="资金加权收益率"
+            title="实际收益率"
             value={summary?.money_weighted_return ?? 0}
-            tooltip="Money-Weighted Return（XIRR，计入每次入金/出金的时间和金额，更接近实际盈亏）"
+            tooltip="总盈亏 ÷ 累计投入本金（期初市值 + 所有入金），最接近你的实际盈亏"
             colorFor={pnlColorDark}
           />
         </Card>
