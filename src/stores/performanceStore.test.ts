@@ -22,6 +22,7 @@ function report(label: string) {
       start_value: 100,
       end_value: 110,
       total_return: 10,
+      money_weighted_return: 10,
       annualized_return: 10,
       total_pnl: 10,
       max_drawdown: -1,

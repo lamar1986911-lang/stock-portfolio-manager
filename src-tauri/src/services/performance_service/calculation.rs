@@ -629,6 +629,7 @@ pub(super) fn performance_summary_from(
             start_value: 0.0,
             end_value: 0.0,
             total_return: 0.0,
+            money_weighted_return: 0.0,
             annualized_return: 0.0,
             total_pnl: 0.0,
             max_drawdown: 0.0,
@@ -643,6 +644,7 @@ pub(super) fn performance_summary_from(
     let total_pnl = calculation.total_pnl();
     let total_return = calculation.total_return();
     let total_return_pct = total_return * 100.0;
+    let money_weighted_return = money_weighted_period_return(calculation);
     let days = calculation.calendar_days();
     let actual_start_date = calculation.start_date().unwrap();
     let actual_end_date = calculation.end_date().unwrap();
@@ -661,12 +663,96 @@ pub(super) fn performance_summary_from(
         start_value,
         end_value,
         total_return: total_return_pct,
+        money_weighted_return,
         annualized_return: annualised * 100.0,
         total_pnl,
         max_drawdown: dd_analysis.max_drawdown,
         volatility: ann_vol * 100.0,
         sharpe_ratio: sharpe,
         return_series: calculation.return_series.clone(),
+    }
+}
+
+/// Money-weighted period return (XIRR), expressed as a percentage.
+///
+/// External contributions are investor outflows and withdrawals are inflows;
+/// the ending portfolio value is the terminal inflow. The annualized XIRR is
+/// converted back to the selected period so it can be compared directly with
+/// the time-weighted return.
+pub(super) fn money_weighted_period_return(calculation: &PerformanceCalculation) -> f64 {
+    let (Some(start_date), Some(end_date)) = (calculation.start_date(), calculation.end_date())
+    else {
+        return 0.0;
+    };
+    let days = (end_date - start_date).num_days();
+    if days <= 0 {
+        return 0.0;
+    }
+
+    let start_value = calculation.start_value();
+    let end_value = calculation.end_value();
+    let mut flows: Vec<(NaiveDate, f64)> = Vec::new();
+    if start_value > 0.0 {
+        flows.push((start_date, -start_value));
+    }
+    for (date, amount) in &calculation.external_cash_flows {
+        if *date > start_date && *date <= end_date && amount.is_finite() {
+            flows.push((*date, -*amount));
+        }
+    }
+    flows.push((end_date, end_value));
+
+    if flows.len() < 2 {
+        return 0.0;
+    }
+
+    let npv = |rate: f64| -> f64 {
+        flows
+            .iter()
+            .map(|(date, cash_flow)| {
+                let years = (*date - start_date).num_days() as f64 / 365.0;
+                cash_flow / (1.0 + rate).powf(years)
+            })
+            .sum()
+    };
+
+    let mut low = -0.9999;
+    let mut high = 10.0;
+    let mut f_low = npv(low);
+    let f_high = npv(high);
+    if f_low.is_finite() && f_high.is_finite() && f_low * f_high <= 0.0 {
+        for _ in 0..200 {
+            let mid = (low + high) / 2.0;
+            let f_mid = npv(mid);
+            if f_mid.abs() < 1e-9 {
+                low = mid;
+                high = mid;
+                break;
+            }
+            if f_low * f_mid <= 0.0 {
+                high = mid;
+            } else {
+                low = mid;
+                f_low = f_mid;
+            }
+        }
+        let annual_rate = (low + high) / 2.0;
+        let period_rate = (1.0 + annual_rate).powf(days as f64 / 365.0) - 1.0;
+        if period_rate.is_finite() {
+            return period_rate * 100.0;
+        }
+    }
+
+    // Fallback when no XIRR root exists (e.g. all flows in one direction).
+    let contributed: f64 = flows
+        .iter()
+        .filter(|(_, cash_flow)| *cash_flow < 0.0)
+        .map(|(_, cash_flow)| -*cash_flow)
+        .sum();
+    if contributed > 0.0 {
+        calculation.total_pnl() / contributed * 100.0
+    } else {
+        0.0
     }
 }
 

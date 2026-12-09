@@ -307,6 +307,7 @@ export interface PerformanceSummary {
   start_value: number;
   end_value: number;
   total_return: number;
+  money_weighted_return: number;
   annualized_return: number;
   total_pnl: number;
   max_drawdown: number;

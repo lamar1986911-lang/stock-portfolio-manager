@@ -8,6 +8,10 @@ pub struct PerformanceSummary {
     pub start_value: f64,
     pub end_value: f64,
     pub total_return: f64,
+    /// Money-weighted period return (XIRR), expressed as a percentage.
+    /// Unlike `total_return` (TWR), this accounts for the timing and size of
+    /// deposits/withdrawals.
+    pub money_weighted_return: f64,
     pub annualized_return: f64,
     pub total_pnl: f64,
     pub max_drawdown: f64,
