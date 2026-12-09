@@ -732,13 +732,16 @@ pub async fn fetch_stock_history_eastmoney(
     // Index symbols (e.g. ^GSPC, HSI, 000300.SS) resolve to their own secid
     // and must NOT go through the stock secid mappers (which would reject them
     // or produce a wrong secid). Yahoo 403s these, so EastMoney is the path.
-    let secid = if let Some((idx_secid, _)) = resolve_index_secid(symbol) {
-        idx_secid.to_string()
+    let secids: Vec<String> = if let Some((idx_secid, _)) = resolve_index_secid(symbol) {
+        vec![idx_secid.to_string()]
     } else {
         match market {
-            "HK" => to_eastmoney_hk_secid(symbol)?,
-            "US" => to_eastmoney_us_secid(symbol),
-            "CN" => to_eastmoney_secid(&symbol.to_lowercase())?,
+            "HK" => vec![to_eastmoney_hk_secid(symbol)?],
+            // US tickers live on different EastMoney market ids (105/106/107/153),
+            // and the correct id varies by listing. Reuse the same candidate
+            // probe as realtime quotes instead of assuming 105.
+            "US" => to_eastmoney_batch_secids(symbol, "US")?,
+            "CN" => vec![to_eastmoney_secid(&symbol.to_lowercase())?],
             _ => {
                 return Err(format!(
                     "Unsupported market '{}' for East Money history",
@@ -751,6 +754,28 @@ pub async fn fetch_stock_history_eastmoney(
     let beg = start_date.format("%Y%m%d").to_string();
     let end = end_date.format("%Y%m%d").to_string();
 
+    let mut last_error = String::new();
+    for secid in secids {
+        match fetch_history_for_secid(&secid, &beg, &end, symbol).await {
+            Ok(prices) if !prices.is_empty() => return Ok(prices),
+            Ok(_) => continue,
+            Err(error) => last_error = error,
+        }
+    }
+
+    if last_error.is_empty() {
+        Ok(Vec::new())
+    } else {
+        Err(last_error)
+    }
+}
+
+async fn fetch_history_for_secid(
+    secid: &str,
+    beg: &str,
+    end: &str,
+    symbol: &str,
+) -> Result<Vec<(chrono::NaiveDate, f64)>, String> {
     let url = format!(
         "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=0&beg={}&end={}",
         secid, beg, end
