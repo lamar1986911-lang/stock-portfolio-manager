@@ -8,6 +8,7 @@ mod financials;
 mod fund_nav;
 mod history;
 mod persistence;
+mod sina;
 mod xueqiu;
 mod yahoo;
 
