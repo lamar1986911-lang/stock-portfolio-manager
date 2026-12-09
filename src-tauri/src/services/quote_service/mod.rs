@@ -5,6 +5,7 @@ use tracing::{info, warn};
 mod cache;
 mod eastmoney;
 mod financials;
+mod fund_nav;
 mod history;
 mod persistence;
 mod xueqiu;

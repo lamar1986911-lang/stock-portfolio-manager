@@ -302,6 +302,9 @@ pub(super) struct EastMoneyData {
 /// Symbol format: "sh600519" (Shanghai) or "sz000858" (Shenzhen).
 /// The symbol is normalised to lowercase automatically.
 pub(super) async fn fetch_eastmoney_cn_quote(symbol: &str) -> Result<StockQuote, String> {
+    if super::fund_nav::is_bare_otc_fund_code(symbol) {
+        return super::fund_nav::fetch_fund_nav_quote(symbol).await;
+    }
     let symbol = symbol.to_lowercase();
     let secid = to_eastmoney_secid(&symbol)?;
     let url = format!(
@@ -723,6 +726,9 @@ pub async fn fetch_stock_history_eastmoney(
     start_date: chrono::NaiveDate,
     end_date: chrono::NaiveDate,
 ) -> Result<Vec<(chrono::NaiveDate, f64)>, String> {
+    if market == "CN" && super::fund_nav::is_bare_otc_fund_code(symbol) {
+        return super::fund_nav::fetch_fund_nav_history(symbol, start_date, end_date).await;
+    }
     // Index symbols (e.g. ^GSPC, HSI, 000300.SS) resolve to their own secid
     // and must NOT go through the stock secid mappers (which would reject them
     // or produce a wrong secid). Yahoo 403s these, so EastMoney is the path.
