@@ -85,6 +85,18 @@ pub async fn fetch_stock_history(
                 }
             }
 
+            // A-share/ETF daily history is also available from Sina and is
+            // more reliable than Yahoo when EastMoney/Xueqiu are unavailable.
+            if market == "CN" {
+                if let Ok(prices) =
+                    super::sina::fetch_cn_history_sina(symbol, start_date, end_date).await
+                {
+                    if !prices.is_empty() {
+                        return Ok(prices);
+                    }
+                }
+            }
+
             match &eastmoney_result {
                 Ok(_empty) => {
                     warn!(
