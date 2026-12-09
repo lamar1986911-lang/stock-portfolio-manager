@@ -416,8 +416,15 @@ pub fn build_twr_return_series(
             .map(|(_, amount)| *amount)
             .sum::<f64>();
         let period_pnl = *value - previous_value - external_flow;
-        let period_return = if previous_value > 0.0 {
-            period_pnl / previous_value
+        // Treat external flows as capital available at the start of the
+        // period. A large in-kind contribution (e.g. importing an existing
+        // portfolio) can dwarf the opening value; dividing by the opening
+        // value alone would turn a normal market move into a multi-thousand
+        // percent "return". Including the flow in the denominator keeps the
+        // period return economically meaningful.
+        let denominator = previous_value + external_flow;
+        let period_return = if denominator > 0.0 {
+            period_pnl / denominator
         } else {
             0.0
         };
