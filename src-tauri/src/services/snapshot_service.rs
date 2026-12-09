@@ -1009,10 +1009,12 @@ where
                 holding.shares + adjustment
             };
 
-            // Skip holdings with no shares on this date
-            if adjusted_shares.abs() < 1e-9
-                && !crate::services::quote_service::is_cash_symbol(&holding.symbol)
-            {
+            // Skip holdings with no shares on this date, including cash
+            // holdings whose ledger balance is zero before their opening
+            // deposit. Keeping zero-balance cash rows would create a snapshot
+            // for every calendar weekday and make historical performance
+            // ranges span years of meaningless zero values.
+            if adjusted_shares.abs() < 1e-9 {
                 continue;
             }
             // Prefer an actual market close. For a newly allotted stock whose
