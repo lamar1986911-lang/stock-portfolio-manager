@@ -54,7 +54,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
   const sharpe = summary?.sharpe_ratio ?? null;
   return (
     <Row gutter={[16, 16]}>
-      <Col xs={12} sm={8} md={6} lg={4}>
+      <Col xs={12} sm={8} md={6} lg={5}>
         <Card loading={loading} size="small">
           <Statistic
             title="总盈亏"
@@ -63,16 +63,6 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
             styles={{ content: {  color: pnlColorDark(summary?.total_pnl ?? 0)  } }}
             prefix={(summary?.total_pnl ?? 0) >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
             formatter={(value) => formatMoney(Number(value), currency)}
-          />
-        </Card>
-      </Col>
-      <Col xs={12} sm={8} md={6} lg={3}>
-        <Card loading={loading} size="small">
-          <PctStat
-            title="总收益率"
-            value={summary?.total_return ?? 0}
-            tooltip="Time-Weighted Return（时间加权收益率，剔除入金/出金影响）"
-            colorFor={pnlColorDark}
           />
         </Card>
       </Col>
@@ -86,17 +76,17 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={3}>
+      <Col xs={12} sm={8} md={6} lg={4}>
         <Card loading={loading} size="small">
           <PctStat
             title="年化收益率"
             value={summary?.annualized_return ?? 0}
-            tooltip="基于 TWR 年化到 365 天的收益率"
+            tooltip="基于时间加权收益率年化到 365 天"
             colorFor={pnlColorDark}
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={3}>
+      <Col xs={12} sm={8} md={6} lg={4}>
         <Card loading={loading} size="small">
           <PctStat
             title="最大回撤"
@@ -106,7 +96,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={3}>
+      <Col xs={12} sm={8} md={6} lg={4}>
         <Card loading={loading} size="small">
           <PctStat
             title="年化波动率"
@@ -116,7 +106,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={4}>
+      <Col xs={12} sm={8} md={6} lg={3}>
         <Card loading={loading} size="small">
           <Statistic
             title={
