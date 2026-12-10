@@ -66,7 +66,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={4}>
+      <Col xs={12} sm={8} md={6} lg={5}>
         <Card loading={loading} size="small">
           <PctStat
             title="实际收益率"
@@ -76,17 +76,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={4}>
-        <Card loading={loading} size="small">
-          <PctStat
-            title="年化收益率"
-            value={summary?.annualized_return ?? 0}
-            tooltip="基于时间加权收益率年化到 365 天"
-            colorFor={pnlColorDark}
-          />
-        </Card>
-      </Col>
-      <Col xs={12} sm={8} md={6} lg={4}>
+      <Col xs={12} sm={8} md={6} lg={5}>
         <Card loading={loading} size="small">
           <PctStat
             title="最大回撤"
@@ -96,7 +86,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={4}>
+      <Col xs={12} sm={8} md={6} lg={5}>
         <Card loading={loading} size="small">
           <PctStat
             title="年化波动率"
@@ -106,7 +96,7 @@ export default function PerformanceSummaryCards({ summary, loading, currency = "
           />
         </Card>
       </Col>
-      <Col xs={12} sm={8} md={6} lg={3}>
+      <Col xs={12} sm={8} md={6} lg={4}>
         <Card loading={loading} size="small">
           <Statistic
             title={
