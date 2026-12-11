@@ -602,6 +602,25 @@ export default function HoldingsPage() {
       fixed: "left" as const,
     },
     { title: "股票名称", dataIndex: "name", key: "name", width: 120, ellipsis: true, },
+    {
+      title: "盈亏率",
+      key: "pnl_percent",
+      width: 90,
+      ellipsis: true,
+      sorter: (a: HoldingWithQuote, b: HoldingWithQuote) =>
+        (a.unrealized_pnl_percent ?? 0) - (b.unrealized_pnl_percent ?? 0),
+      render: (_: unknown, record: HoldingWithQuote) => {
+        if (isCashSymbol(record.symbol)) return <span>—</span>;
+        const percent = record.unrealized_pnl_percent;
+        if (percent === null || percent === undefined) return <span>—</span>;
+        const sign = percent >= 0 ? "+" : "";
+        return (
+          <span style={{ color: pnlColorDarkFn(percent) }}>
+            {sign}{percent.toFixed(2)}%
+          </span>
+        );
+      },
+    },
     ...(!filterAccountId ? [{
       title: "所属账户",
       dataIndex: "account_id",
